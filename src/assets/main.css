@@ -1,12 +1,12 @@
 :root {
-  /* Morandi Green/Cyan & Signal Tower Palette */
-  --color-bg-primary: #F0F4F4;   /* Light Morandi cyan/gray */
-  --color-bg-secondary: #E3EAE9; /* Slightly deeper grayish green */
-  --color-text-primary: #384746; /* Deep grayish teal for readability */
-  --color-text-secondary: #748A8A; /* Soft grayish green */
-  --color-border: #C1D0D0;       /* Muted border */
-  --color-signal: #D48C84;       /* Morandi rust/coral for signal beacon */
-  --color-accent: #608080;       /* Active elements / links */
+  /* High Contrast Morandi / Modern Palette */
+  --color-bg-primary: #F4F7F6;   
+  --color-bg-secondary: #E8EBEA; 
+  --color-text-primary: #1F2929; /* Darker text for high contrast */
+  --color-text-secondary: #4A5C5C; /* Darker secondary */
+  --color-border: #9BADAD;       
+  --color-signal: #C73E3A;       /* Brighter red/coral for signal beacon */
+  --color-accent: #2C5252;       
   --font-mono: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }

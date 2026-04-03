@@ -3,17 +3,27 @@ import { computed } from 'vue'
 
 // “流浪”主题相关节点
 const nodes = [
-  { id: 'luminous', label: '实验场 (Luminous)', path: '/projects', x: 25, y: 35 },
-  { id: 'timeline', label: '时间线', path: '/logs', x: 18, y: 65 },
-  { id: 'evolution', label: '代码演变', path: '/method', x: 38, y: 82 },
-  { id: 'manual', label: '流浪者的技术手册', path: '/method', x: 65, y: 85 },
-  { id: 'capsule', label: '一年后的自己', path: '/logs', x: 80, y: 60 },
-  { id: 'wanderers', label: '流浪者列表', path: '/projects', x: 75, y: 25 },
-  { id: 'question', label: '你也在流浪吗？', path: '/contact', x: 45, y: 15 }
+  // 核心内圈节点
+  { id: 'luminous', label: '实验场 (Luminous)', path: '/projects', x: 25, y: 32 },
+  { id: 'timeline', label: '时间线', path: '/logs', x: 22, y: 65 },
+  { id: 'evolution', label: '代码演变', path: '/method', x: 38, y: 78 },
+  { id: 'manual', label: '流浪者的技术手册', path: '/method', x: 62, y: 78 },
+  { id: 'capsule', label: '一年后的自己', path: '/logs', x: 74, y: 60 },
+  { id: 'wanderers', label: '流浪者列表', path: '/projects', x: 75, y: 28 },
+  { id: 'question', label: '你也在流浪吗？', path: '/contact', x: 45, y: 18 },
+  
+  // 参考 Q&A 扩展的外围/边缘节点
+  { id: 'fortress', label: '技术堡垒', path: '/method', x: 12, y: 18 },
+  { id: 'archive', label: '数字档案馆', path: '/projects', x: 88, y: 40 },
+  { id: 'now', label: '此时此刻 (Now)', path: '/logs', x: 85, y: 80 },
+  { id: 'signpost', label: '路标与脚印', path: '/logs', x: 16, y: 85 },
+  { id: 'hide', label: '与自己迷藏', path: '/contact', x: 62, y: 10 },
+  { id: 'os', label: '个人边界系统', path: '/method', x: 8, y: 48 }
 ]
 
 // 节点之间的牵引连线 (构成星图/蛛网结构的边)
 const edges = [
+  // 基础内圈拓扑
   ['luminous', 'timeline'],
   ['timeline', 'evolution'],
   ['evolution', 'manual'],
@@ -23,7 +33,27 @@ const edges = [
   ['question', 'luminous'],
   ['luminous', 'wanderers'],
   ['timeline', 'question'],
-  ['evolution', 'capsule']
+  ['evolution', 'capsule'],
+
+  // 外围节点与内圈的连接 (形成更密集的网)
+  ['fortress', 'luminous'],
+  ['fortress', 'question'],
+  ['hide', 'question'],
+  ['hide', 'wanderers'],
+  ['archive', 'wanderers'],
+  ['archive', 'capsule'],
+  ['now', 'capsule'],
+  ['now', 'manual'],
+  ['signpost', 'evolution'],
+  ['signpost', 'timeline'],
+  ['os', 'timeline'],
+  ['os', 'luminous'],
+  
+  // 外围节点之间的微弱连接
+  ['fortress', 'os'],
+  ['hide', 'fortress'],
+  ['archive', 'now'],
+  ['signpost', 'os']
 ]
 
 // 解析连线的两端百分比坐标
@@ -40,7 +70,7 @@ const resolvedEdges = computed(() => {
 
 // 将指定的核心节点与中央的“自己 / 信号塔” (坐标: 50, 50) 连接
 const centerEdges = computed(() => {
-  return ['luminous', 'manual', 'capsule', 'question'].map(id => {
+  return ['luminous', 'manual', 'capsule', 'question', 'timeline', 'evolution'].map(id => {
     const n = nodes.find(n => n.id === id)
     return {
       x1: 50, y1: 50,
@@ -101,6 +131,17 @@ const centerEdges = computed(() => {
         <circle cx="0" cy="0" r="6" fill="var(--color-signal)" class="light-pulse" />
         <circle cx="0" cy="0" r="30" fill="url(#signalGlow)" class="light-pulse glow" />
       </svg>
+    </div>
+
+    <!-- 顶部文案区 -->
+    <div class="intro-context-top">
+      <h1 class="main-title">DevLuo 的信号基站</h1>
+      <p class="sub-title">在这片广袤的数字荒原中，我们建立连接</p>
+    </div>
+
+    <!-- 底部文案区 -->
+    <div class="intro-context-bottom">
+      <p class="ext-desc">沉淀代码、记录灵感<br/>无论去向何方，这里始终有一个发光点为你引路</p>
     </div>
 
     <!-- 可见节点按钮 (Vue-Router Linking) -->
@@ -191,6 +232,56 @@ const centerEdges = computed(() => {
 @keyframes pulse {
   0% { opacity: 0.2; }
   100% { opacity: 1; }
+}
+
+/* 页面顶部文案区 */
+.intro-context-top {
+  position: absolute;
+  top: 4%;
+  left: 4%;
+  right: 4%;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  z-index: 5;
+  color: var(--color-text-primary);
+  pointer-events: none;
+}
+
+.intro-context-top .main-title {
+  font-size: 2.2rem;
+  font-weight: bold;
+  letter-spacing: 2px;
+  color: var(--color-text-primary);
+  margin: 0;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+}
+
+.intro-context-top .sub-title {
+  font-size: 1.1rem;
+  color: var(--color-text-secondary);
+  font-weight: 500;
+  margin: 0;
+}
+
+/* 页面底部文案区 */
+.intro-context-bottom {
+  position: absolute;
+  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.intro-context-bottom .ext-desc {
+  font-size: 0.95rem;
+  color: var(--color-accent);
+  line-height: 1.8;
+  width: auto;
+  min-width: 300px;
+  margin: 0 auto;
 }
 
 /* 交互节点 (悬浮) */
