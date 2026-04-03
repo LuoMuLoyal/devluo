@@ -1,24 +1,26 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+
+const hoveredNodeId = ref<string | null>(null)
 
 // “流浪”主题相关节点
 const nodes = [
   // 核心内圈节点
   { id: 'luminous', label: '实验场 (Luminous)', path: '/projects', x: 25, y: 32 },
-  { id: 'timeline', label: '时间线', path: '/logs', x: 22, y: 65 },
-  { id: 'evolution', label: '代码演变', path: '/method', x: 38, y: 78 },
-  { id: 'manual', label: '流浪者的技术手册', path: '/method', x: 62, y: 78 },
-  { id: 'capsule', label: '一年后的自己', path: '/logs', x: 74, y: 60 },
-  { id: 'wanderers', label: '流浪者列表', path: '/projects', x: 75, y: 28 },
-  { id: 'question', label: '你也在流浪吗？', path: '/contact', x: 45, y: 18 },
+  { id: 'timeline', label: '隐形的阶梯', path: '/logs', x: 22, y: 65 },
+  { id: 'evolution', label: '未完的重铸', path: '/projects', x: 38, y: 78 },
+  { id: 'manual', label: '风雨人影', path: '/contact', x: 62, y: 78 },
+  { id: 'capsule', label: '对抗熵增', path: '/logs', x: 74, y: 60 },
+  { id: 'wanderers', label: '无根之木', path: '/logs', x: 75, y: 28 },
+  { id: 'question', label: '与自己迷藏', path: '/contact', x: 45, y: 18 },
   
   // 参考 Q&A 扩展的外围/边缘节点
-  { id: 'fortress', label: '技术堡垒', path: '/method', x: 12, y: 18 },
-  { id: 'archive', label: '数字档案馆', path: '/projects', x: 88, y: 40 },
-  { id: 'now', label: '此时此刻 (Now)', path: '/logs', x: 85, y: 80 },
-  { id: 'signpost', label: '路标与脚印', path: '/logs', x: 16, y: 85 },
-  { id: 'hide', label: '与自己迷藏', path: '/contact', x: 62, y: 10 },
-  { id: 'os', label: '个人边界系统', path: '/method', x: 8, y: 48 }
+  { id: 'fortress', label: '单人营地', path: '/method', x: 12, y: 18 },
+  { id: 'archive', label: '数字档案', path: '/projects', x: 88, y: 40 },
+  { id: 'now', label: '时间空洞', path: '/logs', x: 85, y: 80 },
+  { id: 'signpost', label: '无法回头的路标', path: '/logs', x: 16, y: 85 },
+  { id: 'hide', label: '假想敌', path: '/contact', x: 62, y: 10 },
+  { id: 'os', label: '绝对掌控', path: '/method', x: 8, y: 48 }
 ]
 
 // 节点之间的牵引连线 (构成星图/蛛网结构的边)
@@ -73,11 +75,18 @@ const centerEdges = computed(() => {
   return ['luminous', 'manual', 'capsule', 'question', 'timeline', 'evolution'].map(id => {
     const n = nodes.find(n => n.id === id)
     return {
+      id: id,
       x1: 50, y1: 50,
       x2: n?.x || 50, y2: n?.y || 50
     }
   })
 })
+
+// 将“未知极限”的小灯塔与“自己 / 信号塔”相连
+const beaconEdge = {
+  x1: 50, y1: 50,
+  x2: 88, y2: 18 // 推得更远一些，同时避开正右上角的文字区域
+}
 </script>
 
 <template>
@@ -92,10 +101,22 @@ const centerEdges = computed(() => {
               :x2="`${edge.x2}%`" :y2="`${edge.y2}%`"
               class="edge-line" />
         <!-- 指向中心的连线 -->
-        <line v-for="(edge, i) in centerEdges" :key="'center-'+i"
-              :x1="`${edge.x1}%`" :y1="`${edge.y1}%`"
-              :x2="`${edge.x2}%`" :y2="`${edge.y2}%`"
-              class="edge-line center-edge" />
+        <g v-for="(edge, i) in centerEdges" :key="'center-'+i">
+          <!-- 底层的高光连线，平时隐藏，hover时显示并变粗 -->
+          <line :x1="`${edge.x1}%`" :y1="`${edge.y1}%`"
+                :x2="`${edge.x2}%`" :y2="`${edge.y2}%`"
+                class="hover-glow-line"
+                :class="{ 'is-active': hoveredNodeId === edge.id }" />
+          <!-- 原本的连线 -->
+          <line :x1="`${edge.x1}%`" :y1="`${edge.y1}%`"
+                :x2="`${edge.x2}%`" :y2="`${edge.y2}%`"
+                class="edge-line center-edge"
+                :class="{ 'edge-dimmed': hoveredNodeId && hoveredNodeId !== edge.id }" />
+        </g>
+        <!-- 指向未知远方的牵引线 -->
+        <line :x1="`${beaconEdge.x1}%`" :y1="`${beaconEdge.y1}%`" 
+              :x2="`${beaconEdge.x2}%`" :y2="`${beaconEdge.y2}%`" 
+              class="edge-line beacon-edge" />
       </g>
 
       <!-- 全局扩散的信号波纹 (以屏幕正中心为原点) -->
@@ -107,6 +128,24 @@ const centerEdges = computed(() => {
         <circle cx="50%" cy="50%" r="500" class="ripple r-4" />
       </g>
     </svg>
+
+    <!-- 远方的小灯塔 (隐喻未知极限的追求) -->
+    <div class="distant-beacon-wrapper" :style="{ left: beaconEdge.x2 + '%', top: beaconEdge.y2 + '%' }">
+      <svg viewBox="0 0 100 100" width="60" height="60" class="distant-beacon-svg">
+        <defs>
+          <radialGradient id="beaconGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="var(--color-signal)" stop-opacity="1"/>
+            <stop offset="30%" stop-color="var(--color-signal)" stop-opacity="0.8"/>
+            <stop offset="100%" stop-color="var(--color-signal)" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <!-- 塔身从中心 50,50 向下延伸, 确保 SVG 中心就是灯塔尖 -->
+        <path d="M35,100 L48,50 L52,50 L65,100 Z" fill="var(--color-bg-secondary)" stroke="var(--color-border)" stroke-width="1"/>
+        <circle cx="50" cy="50" r="4" fill="var(--color-signal)" class="beacon-core" />
+        <circle cx="50" cy="50" r="30" fill="url(#beaconGlow)" class="beacon-pulse glow" />
+      </svg>
+      <div class="beacon-label mono-text">极限 / THE LIMIT</div>
+    </div>
 
     <!-- 中央信号塔 (精准定位使得塔尖发光处严格对准 50% 50%的连线枢纽) -->
     <div class="tower-wrapper">
@@ -151,8 +190,11 @@ const centerEdges = computed(() => {
       :to="link.path"
       class="nav-node"
       :style="{ left: link.x + '%', top: link.y + '%' }"
+      @mouseenter="hoveredNodeId = link.id"
+      @mouseleave="hoveredNodeId = null"
     >
-      <div class="node-circle"></div>
+      <div class="node-circle" :class="{ 'focused': hoveredNodeId === link.id }"></div>
+      <div class="node-halo" v-if="hoveredNodeId === link.id"></div>
       <span class="label">{{ link.label }}</span>
     </RouterLink>
   </div>
@@ -190,6 +232,39 @@ const centerEdges = computed(() => {
   stroke: var(--color-signal);
   stroke-dasharray: none;
   opacity: 0.25;
+}
+
+/* Hover 时的高光连线，带动态流转感 */
+.hover-glow-line {
+  stroke: var(--color-signal);
+  stroke-width: 4px;
+  stroke-dasharray: 10 15;
+  opacity: 0;
+  transition: opacity 0.5s ease, stroke-width 0.5s ease;
+  pointer-events: none;
+}
+.hover-glow-line.is-active {
+  opacity: 0.8;
+  stroke-width: 2px;
+  animation: stroke-flow 1.5s linear infinite;
+  filter: drop-shadow(0 0 5px var(--color-signal));
+}
+
+@keyframes stroke-flow {
+  0% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -25; }
+}
+
+.edge-dimmed {
+  opacity: 0.05 !important;
+}
+
+/* 指向未知灯塔的虚线主干 */
+.beacon-edge {
+  stroke: var(--color-signal);
+  stroke-width: 1px;
+  stroke-dasharray: 8 12;
+  opacity: 0.15;
 }
 
 /* 全局波纹散发 */
@@ -234,6 +309,57 @@ const centerEdges = computed(() => {
   100% { opacity: 1; }
 }
 
+/* 远方灯塔样式 */
+.distant-beacon-wrapper {
+  position: absolute;
+  /* top、left 直接由内联样式基于 beaconEdge 动态设定，确保完美对齐线条 */
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.3; /* 变微弱的光,体现遥远感 */
+  transition: opacity 2s ease;
+}
+
+.distant-beacon-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(-50%, -50%); 
+  /* 让 SVG 的中心 (也就是灯塔顶部的球) 刚好卡在 wrapper 原点 */
+  overflow: visible;
+}
+
+.beacon-pulse {
+  animation: fast-pulse 3s infinite alternate;
+  transform-origin: 50% 50%;
+}
+
+.beacon-core {
+  animation: core-pulse 2s infinite alternate;
+}
+
+.beacon-label {
+  position: absolute;
+  top: 30px;
+  left: 0;
+  transform: translateX(-50%);
+  font-size: 0.7rem;
+  color: var(--color-text-secondary);
+  letter-spacing: 2px;
+  white-space: nowrap;
+  opacity: 0.7; /* 标签也淡一点 */
+}
+
+@keyframes fast-pulse {
+  0% { opacity: 0.1; transform: scale(0.6); }
+  100% { opacity: 0.5; transform: scale(1.1); }
+}
+
+@keyframes core-pulse {
+  0% { opacity: 0.3; }
+  100% { opacity: 0.8; }
+}
+
 /* 页面顶部文案区 */
 .intro-context-top {
   position: absolute;
@@ -267,12 +393,21 @@ const centerEdges = computed(() => {
 /* 页面底部文案区 */
 .intro-context-bottom {
   position: absolute;
-  bottom: 4%;
+  bottom: 0%; /* 贴底 */
+  padding-bottom: 4%; /* 维持原来的间距 */
+  width: 100%; /* 撑满底部以便做超大背景光晕 */
   left: 50%;
   transform: translateX(-50%);
   text-align: center;
   z-index: 5;
   pointer-events: none;
+  /* 底部向上渐变的光晕遮罩 */
+  background: radial-gradient(
+    ellipse at bottom center,
+    rgba(176, 224, 230, 0.45) 0%, /* 中心强光区 (稍微偏青蓝色) */
+    rgba(176, 224, 230, 0.2) 35%,
+    transparent 70%
+  );
 }
 
 .intro-context-bottom .ext-desc {
@@ -287,33 +422,75 @@ const centerEdges = computed(() => {
 /* 交互节点 (悬浮) */
 .nav-node {
   position: absolute;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transform: translate(-50%, -50%);
   cursor: pointer;
   z-index: 10;
-  transition: transform 0.3s, color 0.3s;
+  /* 增加微小的上下浮动晃动效果 */
+  animation: sway 6s infinite ease-in-out alternate;
 }
 
+/* 整个节点容器在 hover 时降低晃动幅度，仿佛稳定下来接收信号 */
 .nav-node:hover {
-  transform: translate(-50%, -50%) scale(1.1);
+  animation-play-state: paused;
 }
 
-.nav-node:hover .node-circle {
-  background-color: var(--color-signal);
-  box-shadow: 0 0 15px var(--color-signal);
-  border-color: var(--color-signal);
+@keyframes sway {
+  0% { transform: translateY(-3px); }
+  100% { transform: translateY(3px); }
 }
 
 .node-circle {
+  position: absolute;
+  top: 0; left: 0;
+  /* 使圆点中心完美对齐给定的 x,y 坐标 */
+  transform: translate(-50%, -50%);
   width: 12px;
   height: 12px;
   background-color: var(--color-bg-primary);
   border: 3px solid var(--color-accent);
   border-radius: 50%;
-  margin-bottom: 8px;
   transition: all 0.3s;
+}
+
+.nav-node:hover .node-circle, .node-circle.focused {
+  background-color: var(--color-signal);
+  box-shadow: 0 0 15px var(--color-signal);
+  border-color: var(--color-signal);
+  transform: translate(-50%, -50%) scale(1.3);
+}
+
+.node-halo {
+  position: absolute;
+  top: 0; left: 0;
+  transform: translate(-50%, -50%);
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, var(--color-signal) 0%, transparent 70%);
+  opacity: 0;
+  animation: halo-fade 2s infinite alternate;
+  z-index: -1;
+}
+
+@keyframes halo-fade {
+  0% { opacity: 0.15; transform: translate(-50%, -50%) scale(0.6); }
+  100% { opacity: 0.45; transform: translate(-50%, -50%) scale(1.3); }
+}
+
+.nav-node .label {
+  position: absolute;
+  top: 15px; /* 将文字显示在圆点下方 */
+  left: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+  transition: color 0.3s;
+}
+
+.nav-node:hover .label {
+  color: var(--color-signal);
+  text-shadow: 0 0 5px var(--color-signal);
 }
 
 .label {

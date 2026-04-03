@@ -1,23 +1,25 @@
 <template>
   <div class="terminal-overlay">
-    <router-link to="/" class="abort-btn mono-text">< 停止发射 (TERMINATE)</router-link>
+    <router-link to="/" class="abort-btn mono-text">< 断开感应 (DISCONNECT)</router-link>
     <div class="content-box mono-text">
-       <h2 class="title">[ 建立通讯 / UPLINK ]</h2>
-       <p class="subtitle">> Awaiting manual sync.</p>
+       <h2 class="title">[ 频率共鸣 / RESONANCE ]</h2>
+       <p class="subtitle">> Scanning for distant echoes...</p>
        
        <div class="contact-card">
-         <p class="desc">> 留下你在流浪途中的印记。</p>
-         <div class="info-line">
-           <span class="label">EMAIL:</span>
-           <span class="value">coder@example.com</span>
-         </div>
-         <div class="info-line">
-           <span class="label">GITHUB:</span>
-           <span class="value"><a href="#">github.com/devluo</a></span>
-         </div>
+         <p class="desc poetic-desc">
+            “风雨里一个人影迎我而来。<br/>
+            渴望是你，害怕是你；走进后得知不是你，<br/>
+            失望不是你，又庆幸不是你。”<br/><br/>
+            其实我心里一直有一个伴随着我的假想敌。我不由自主地看着舍友翻开书页的声音，我试图窥探屏幕背后那一双双努力的手。我并不是厌恶他们，我只是害怕被时间抛弃。<br/>
+            如果没有这些人影，那个支撑着我无休止前行的引擎，又会跑到哪里去呢？
+         </p>
          
          <div class="status-terminal">
-           <p class="blink">> 终端状态: 待命 (Standing By)</p>
+           <p class="blink">> 灵魂拷问: <br/>你，现在是在勇敢地流浪，还是在小心翼翼地躲藏？</p>
+           <div class="leave-mark mt-4">
+             <span class="label">向我发射你的回声:</span>
+             <span class="value"><a href="mailto:coder@example.com">coder@example.com</a></span>
+           </div>
          </div>
        </div>
     </div>
@@ -69,23 +71,32 @@
   font-size: 0.9rem;
 }
 
-.info-line {
-  display: flex;
-  margin-bottom: 1.5rem;
+.poetic-desc {
   font-size: 1rem;
+  line-height: 2;
+  color: var(--color-text-primary);
+  letter-spacing: 1px;
+}
+
+.leave-mark {
+  margin-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
 .label {
   color: var(--color-text-secondary);
-  width: 120px;
   display: inline-block;
+  font-size: 0.85rem;
 }
 
-.info-line a {
+.value a {
   color: var(--color-text-primary);
   border-bottom: 1px solid var(--color-border);
+  font-size: 1.1rem;
 }
-.info-line a:hover {
+.value a:hover {
   text-shadow: 0 0 10px rgba(255,255,255,0.5);
   border-color: var(--color-text-primary);
 }

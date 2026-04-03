@@ -11,16 +11,39 @@ import SignalText from '@/components/signal-text.vue'
        
        <div class="timeline">
          <div class="t-item">
-           <span class="t-date">> 现在</span>
-           <p class="t-content">“你可以建造整个系统，但让它上线对外服务的那一刻，就意味着它不再只属于你。”<br>这是我目前躲藏与流浪的边界。</p>
+           <span class="t-date">03 >> 隐形的阶梯</span>
+           <p class="t-content">
+            成图大赛的题目，似乎和从前一样“难出天际”。但这一次，我没有退缩。<br/>
+            因为社团考核时留下的一点PCB前置知识，成了我在黑暗中的脚手架。<br/>
+            我忽然明白，“适合自己”的道路，往往是从已有的认知边界上生长出来的。这不是幼稚的硬闯，而是有准备的向上攀登。
+           </p>
          </div>
+
          <div class="t-item">
-           <span class="t-date">> 过去</span>
-           <p class="t-content">“前端、后端、数据库。因为期待落空过，所以干脆不期待，建立了一个只有自己才能进入的完整世界。”</p>
+           <span class="t-date">02 >> 无根之木</span>
+           <p class="t-content">
+             大唐杯的弃赛，曾让我怀疑自己。<br/>
+             面对一道道死记硬背的题目，我体会到了悬空的痛苦。那是没有根基的追求，是越努力越失重的荒芜。<br/>
+             原来，盲目地向往极限，不仅无法落地，还会让人在虚无中被瓦解。那120块钱，买到了对现实的清醒。
+           </p>
          </div>
+
          <div class="t-item">
-           <span class="t-date">> 起点</span>
-           <p class="t-content">“最开始的提问，就来自于《寻》的‘一个人难免崇拜流浪，却变成和自己的迷藏’。”</p>
+           <span class="t-date">01 >> 对抗熵增</span>
+           <p class="t-content">
+             “除了不想摆烂，没有什么真正的目的。”<br/>
+             我看着周围陷入游戏的人，心中升起一阵恐惧。我开始用 C语言、Linux、哪怕毫无用处的技能来填补空白的日子。<br/>
+             那时候我还不懂，这疯狂的行动并不是因为我有多么热爱，而是我必须用代码来覆盖心底的焦虑，建立一座属于我的防洪堤。
+           </p>
+         </div>
+
+         <div class="t-item">
+           <span class="t-date">00 >> 沉睡的底色</span>
+           <p class="t-content">
+             一切可能要追溯到那段连怀疑都失去力气的时期。<br/>
+             “这也不过在经历一个同样的阶段，总会过去的。”这句话刻进了骨髓。<br/>
+             遇到想哭的晚上，或许只需要喝醉睡一觉。第二天清晨，什么都会重启，但我从未真正治愈那段记忆。
+           </p>
          </div>
        </div>
     </div>

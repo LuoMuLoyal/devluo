@@ -6,21 +6,23 @@ import SignalText from '@/components/signal-text.vue'
   <div class="terminal-overlay">
     <router-link to="/" class="abort-btn mono-text">< 终止连接 (ABORT)</router-link>
     <div class="content-box mono-text">
-       <h2 class="title">[ 异常频段录入 / SIGNALS ]</h2>
-       <p class="subtitle">> Loading archives...</p>
+       <h2 class="title">[ 实验场残卷 / ARCHIVES ]</h2>
+       <p class="subtitle">> Loading luminous and other signals...</p>
        
        <div class="data-record">
-         <h3>> Luminous</h3>
-         <div class="tags"><span class="tag">Vue 3</span><span class="tag">Vite</span><span class="tag">Pinia</span><span class="tag">Nginx</span></div>
-         <p>“一个探索纯粹前端应用如何独立运作的实验场。它不依赖传统后端，通过巧妙的数据流和部署设计完成自我循环。”</p>
-         <p class="dim">[Status: Online] -> <a href="#">Initiate</a></p>
+         <h3>> Luminous (光之实验场)</h3>
+         <div class="tags"><span class="tag">Java</span><span class="tag">Kotlin</span><span class="tag">独立全栈</span></div>
+         <p>这是我抵御虚无的终极避难所。曾经为了速度，我向外界妥协，借助 Uniapp 匆匆敷衍。<br/>
+         但那不是我。现在，我要用最原生的语言，一行一行地将它“重铸”。<br/>这无关别人，只为在迷茫时有一个可以亲手掌控的光源。</p>
+         <p class="dim">[Status: Online] -> <a href="https://your-luminous-link.com" target="_blank" class="launch-btn">发射链接 / LAUNCH</a></p>
        </div>
 
        <div class="data-record">
-         <h3>> Project Sigma</h3>
-         <div class="tags"><span class="tag">React</span><span class="tag">TypeScript</span></div>
-         <p>“曾经团队竞赛的缩影。它让我明白：既然期待会落空，那就干脆不期待。”</p>
-         <p class="dim">[Status: Archived]</p>
+         <h3>> 数字档案盒</h3>
+         <div class="tags"><span class="tag">Vue 3</span><span class="tag">无休止的追求</span></div>
+         <p>我不打算在这个页面上放满所谓的“竞赛简历”或是虚伪的团队协作背书。<br/>
+         这里只存放一些零碎的代码碎片。它们曾是我与自己捉迷藏时落下的诱饵。</p>
+         <p class="dim">[Status: Fragmented / 仅限记忆漫游]</p>
        </div>
     </div>
   </div>
@@ -104,6 +106,19 @@ import SignalText from '@/components/signal-text.vue'
 
 p { color: var(--color-text-primary); line-height: 1.8; margin-bottom: 1rem; font-size: 0.9rem; }
 .dim { color: var(--color-text-secondary); }
+
+.launch-btn {
+  color: var(--color-signal);
+  text-decoration: none;
+  font-weight: bold;
+  border-bottom: 1px dotted var(--color-signal);
+  transition: all 0.3s;
+}
+
+.launch-btn:hover {
+  text-shadow: 0 0 10px rgba(212, 140, 132, 0.5);
+  color: var(--color-signal);
+}
 </style>
 
 
