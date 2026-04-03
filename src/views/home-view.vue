@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, onMounted, onUnmounted } from 'vue'
 
 const hoveredNodeId = ref<string | null>(null)
 
 // “流浪”主题相关节点
-const nodes = [
+const initialNodes = [
   // 核心内圈节点
   { id: 'luminous', label: '实验场 (Luminous)', path: '/projects', x: 25, y: 32 },
   { id: 'timeline', label: '隐形的阶梯', path: '/logs', x: 22, y: 65 },
@@ -22,6 +22,49 @@ const nodes = [
   { id: 'hide', label: '假想敌', path: '/contact', x: 62, y: 10 },
   { id: 'os', label: '绝对掌控', path: '/method', x: 8, y: 48 }
 ]
+
+// 赋予每个节点独立的漫游运动参数 (转化为响应式对象)
+const nodes = ref(initialNodes.map(n => ({
+  ...n,
+  baseX: n.x,
+  baseY: n.y,
+  localTime: 0, // 每个节点独立的内部时钟，避免暂停跳跃
+  phaseX: Math.random() * Math.PI * 2, // X轴运动初始随机相位
+  phaseY: Math.random() * Math.PI * 2, // Y轴运动初始随机相位
+  speedX: Math.random() * 0.4 + 0.2,   // 随机横向漂移速度
+  speedY: Math.random() * 0.4 + 0.2    // 随机纵向漂移速度
+})))
+
+// 利用 JS 动画帧连续更新节点的坐标
+let rafId: number
+let lastTime = performance.now()
+
+const animateNodes = () => {
+  const now = performance.now()
+  const dt = (now - lastTime) * 0.001 // 每帧的时间增量 (秒)
+  lastTime = now
+  
+  nodes.value.forEach(n => {
+    // 鼠标悬停时节点“定住被捕捉”，暂停时间积累，防止取消悬停时瞬移跳跃
+    if (hoveredNodeId.value === n.id) return
+
+    n.localTime += dt
+    // 基于三角函数在基准坐标周围随机平滑游动 (漂移范围限定在 1.5 到 2.2 之间)
+    n.x = n.baseX + Math.sin(n.localTime * n.speedX + n.phaseX) * 1.5
+    n.y = n.baseY + Math.cos(n.localTime * n.speedY + n.phaseY) * 2.2
+  })
+  // 进入无限渲染循环
+  rafId = requestAnimationFrame(animateNodes)
+}
+
+onMounted(() => {
+  lastTime = performance.now()
+  rafId = requestAnimationFrame(animateNodes)
+})
+
+onUnmounted(() => {
+  cancelAnimationFrame(rafId)
+})
 
 // 节点之间的牵引连线 (构成星图/蛛网结构的边)
 const edges = [
@@ -61,8 +104,8 @@ const edges = [
 // 解析连线的两端百分比坐标
 const resolvedEdges = computed(() => {
   return edges.map(edge => {
-    const n1 = nodes.find(n => n.id === edge[0])
-    const n2 = nodes.find(n => n.id === edge[1])
+    const n1 = nodes.value.find(n => n.id === edge[0])
+    const n2 = nodes.value.find(n => n.id === edge[1])
     return {
       x1: n1?.x || 50, y1: n1?.y || 50,
       x2: n2?.x || 50, y2: n2?.y || 50
@@ -73,7 +116,7 @@ const resolvedEdges = computed(() => {
 // 将指定的核心节点与中央的“自己 / 信号塔” (坐标: 50, 50) 连接
 const centerEdges = computed(() => {
   return ['luminous', 'manual', 'capsule', 'question', 'timeline', 'evolution'].map(id => {
-    const n = nodes.find(n => n.id === id)
+    const n = nodes.value.find(n => n.id === id)
     return {
       id: id,
       x1: 50, y1: 50,
@@ -87,12 +130,32 @@ const beaconEdge = {
   x1: 50, y1: 50,
   x2: 88, y2: 18 // 推得更远一些，同时避开正右上角的文字区域
 }
+// 生成星尘粒子坐标 (随机 50 个)
+const particles = Array.from({ length: 50 }, (_, i) => ({
+  id: i,
+  x: Math.random() * 100,
+  y: Math.random() * 100,
+  r: Math.random() * 2 + 0.5,
+  duration: Math.random() * 15 + 10,
+  delay: Math.random() * -20
+}))
 </script>
 
 <template>
   <div class="home-container">
     <!-- 全屏 SVG 网络与波纹 -->
     <svg class="fullscreen-svg" xmlns="http://www.w3.org/2000/svg">
+      <!-- 深空漂浮粒子 -->
+      <g class="particles">
+        <circle v-for="p in particles" :key="'p-' + p.id"
+                :cx="`${p.x}%`" :cy="`${p.y}%`" :r="p.r"
+                class="drift-particle"
+                :style="{
+                  animationDuration: p.duration + 's',
+                  animationDelay: p.delay + 's'
+                }" />
+      </g>
+      
       <!-- 节点之间的连线 -->
       <g class="network-lines">
         <!-- 边缘网状连线 -->
@@ -232,31 +295,6 @@ const beaconEdge = {
   stroke: var(--color-signal);
   stroke-dasharray: none;
   opacity: 0.25;
-}
-
-/* Hover 时的高光连线，带动态流转感 */
-.hover-glow-line {
-  stroke: var(--color-signal);
-  stroke-width: 4px;
-  stroke-dasharray: 10 15;
-  opacity: 0;
-  transition: opacity 0.5s ease, stroke-width 0.5s ease;
-  pointer-events: none;
-}
-.hover-glow-line.is-active {
-  opacity: 0.8;
-  stroke-width: 2px;
-  animation: stroke-flow 1.5s linear infinite;
-  filter: drop-shadow(0 0 5px var(--color-signal));
-}
-
-@keyframes stroke-flow {
-  0% { stroke-dashoffset: 0; }
-  100% { stroke-dashoffset: -25; }
-}
-
-.edge-dimmed {
-  opacity: 0.05 !important;
 }
 
 /* 指向未知灯塔的虚线主干 */
@@ -424,18 +462,8 @@ const beaconEdge = {
   position: absolute;
   cursor: pointer;
   z-index: 10;
-  /* 增加微小的上下浮动晃动效果 */
-  animation: sway 6s infinite ease-in-out alternate;
-}
-
-/* 整个节点容器在 hover 时降低晃动幅度，仿佛稳定下来接收信号 */
-.nav-node:hover {
-  animation-play-state: paused;
-}
-
-@keyframes sway {
-  0% { transform: translateY(-3px); }
-  100% { transform: translateY(3px); }
+  /* 强制禁用容器本身的CSS过渡(防止全局a标签的过渡被继承)，否则帧动画(left/top)会被CSS插值弄出拖尾和错位脱节跳跃 */
+  transition: none !important;
 }
 
 .node-circle {
@@ -443,18 +471,20 @@ const beaconEdge = {
   top: 0; left: 0;
   /* 使圆点中心完美对齐给定的 x,y 坐标 */
   transform: translate(-50%, -50%);
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   background-color: var(--color-bg-primary);
   border: 3px solid var(--color-accent);
   border-radius: 50%;
-  transition: all 0.3s;
+  /* 不要写all，否则页面初始化进入/挂载时位置会被CSS补间干扰造成飞入错位现象 */
+  transition: background-color 0.2s, box-shadow 0.2s, border-color 0.2s, transform 0.2s;
 }
 
+/* 改为一个更具科技感的新颜色(青蓝色)进行悬停, 免去原先的红色重复 */
 .nav-node:hover .node-circle, .node-circle.focused {
-  background-color: var(--color-signal);
-  box-shadow: 0 0 15px var(--color-signal);
-  border-color: var(--color-signal);
+  background-color: #00ADB5;
+  box-shadow: 0 0 20px rgba(0, 173, 181, 0.8);
+  border-color: #00ADB5;
   transform: translate(-50%, -50%) scale(1.3);
 }
 
@@ -462,35 +492,70 @@ const beaconEdge = {
   position: absolute;
   top: 0; left: 0;
   transform: translate(-50%, -50%);
-  width: 50px;
-  height: 50px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
   pointer-events: none;
-  background: radial-gradient(circle, var(--color-signal) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(0, 173, 181, 0.8) 0%, transparent 70%);
   opacity: 0;
-  animation: halo-fade 2s infinite alternate;
+  animation: halo-fade 1.5s infinite alternate;
   z-index: -1;
 }
 
 @keyframes halo-fade {
-  0% { opacity: 0.15; transform: translate(-50%, -50%) scale(0.6); }
-  100% { opacity: 0.45; transform: translate(-50%, -50%) scale(1.3); }
+  0% { opacity: 0.15; transform: translate(-50%, -50%) scale(0.7); }
+  100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1.4); }
 }
 
 .nav-node .label {
   position: absolute;
-  top: 15px; /* 将文字显示在圆点下方 */
+  top: 18px; /* 将文字显示在圆点下方 */
   left: 0;
   transform: translateX(-50%);
   white-space: nowrap;
   font-size: 0.85rem;
   color: var(--color-text-secondary);
-  transition: color 0.3s;
+  transition: color 0.3s, text-shadow 0.3s, transform 0.3s;
 }
 
 .nav-node:hover .label {
-  color: var(--color-signal);
-  text-shadow: 0 0 5px var(--color-signal);
+  color: #00ADB5;
+  text-shadow: 0 0 8px rgba(0, 173, 181, 0.6);
+  transform: translateX(-50%) scale(1.05);
+}
+
+.hover-glow-line {
+  stroke: #00ADB5; /* 连线的信号流也使用青蓝色 */
+  stroke-width: 4px;
+  stroke-dasharray: 10 15;
+  opacity: 0;
+  transition: opacity 0.5s ease, stroke-width 0.5s ease;
+  pointer-events: none;
+}
+.hover-glow-line.is-active {
+  opacity: 0.8;
+  stroke-width: 2px;
+  animation: stroke-flow 1.5s linear infinite;
+  filter: drop-shadow(0 0 5px rgba(0, 173, 181, 0.7));
+}
+
+/* === 粒子系统样式 === */
+.particles {
+  pointer-events: none;
+}
+.drift-particle {
+  fill: var(--color-border);
+  opacity: 0;
+  animation: drift infinite linear, twinkle infinite alternate;
+}
+@keyframes drift {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-20vh) translateX(10vw); }
+}
+@keyframes twinkle {
+  0% { opacity: 0; }
+  50% { opacity: 0.3; }
+  100% { opacity: 0; }
 }
 
 .label {

@@ -6,7 +6,12 @@ import { RouterView } from 'vue-router'
   <div class="viewport">
     <div class="noise"></div>
     <div class="scanline"></div>
-    <RouterView />
+    <RouterView v-slot="{ Component }">
+      <!-- 移除 mode="out-in" 获取极速交叠或并行的失真闪切换感 -->
+      <transition name="signal-jump">
+        <component :is="Component" />
+      </transition>
+    </RouterView>
   </div>
 </template>
 
@@ -17,6 +22,25 @@ import { RouterView } from 'vue-router'
   position: relative;
   background: radial-gradient(circle at 50% 50%, #FDFDFD 0%, #E6ECEB 100%);     
   overflow: hidden;
+}
+
+/* 拔模跳跃式的页面转场动画缩短至极快 0.15s，带来强烈的终端瞬切感 */
+.signal-jump-enter-active,
+.signal-jump-leave-active {
+  transition: all 0.2s ease-out; /* 使用 ease-out 让消失和出现更平滑且克制 */
+  position: absolute; /* 防止并行进出时容器被挤下来 */
+  width: 100%;
+  height: 100%;
+}
+.signal-jump-enter-from {
+  opacity: 0;
+  transform: scale(1.02) translateY(10px);
+  filter: blur(4px); /* 去掉 contrast(150%) 这个会导致高光过曝（闪白）的滤镜 */
+}
+.signal-jump-leave-to {
+  opacity: 0;
+  transform: scale(0.98) translateY(-10px);
+  filter: blur(4px); /* 去除 sepia 等改变颜色的过时滤镜拉扯 */
 }
 
 .noise {
