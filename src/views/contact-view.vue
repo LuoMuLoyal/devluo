@@ -18,7 +18,7 @@
            <p class="blink">> 灵魂拷问: <br/>你，现在是在勇敢地流浪，还是在小心翼翼地躲藏？</p>
            <div class="leave-mark mt-4">
              <span class="label">向我发射你的回声:</span>
-             <span class="value"><a href="mailto:coder@example.com">coder@example.com</a></span>
+             <span class="value"><a href="mailto:luo2508015296@outlook.com">luo2508015296@outlook.com</a></span>
            </div>
          </div>
        </div>
