@@ -1,28 +1,55 @@
 <script setup lang="ts">
-import SignalText from '@/components/signal-text.vue'
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+
+type NodeKey = 'luminous' | 'evolution' | 'archive'
+
+const route = useRoute()
+
+const node = computed<NodeKey>(() => {
+  const value = String(route.query.node ?? 'luminous')
+  if (value === 'evolution' || value === 'archive' || value === 'luminous') {
+    return value
+  }
+  return 'luminous'
+})
+
+const records: Record<NodeKey, { title: string; tags: string[]; desc: string; status: string }> = {
+  luminous: {
+    title: 'Luminous (光之实验场)',
+    tags: ['Java', 'Kotlin', '独立全栈'],
+    desc: '它对应的是“把未完成的事真正做完”这条主线。这个项目不再只追求快速出结果，而是把可维护性、复盘能力和长期迭代放进同一套工程里。',
+    status: '[Status: Online]'
+  },
+  evolution: {
+    title: '未完的重铸',
+    tags: ['重构', '架构迁移', '工程化'],
+    desc: '这里记录一次“有脚手架的重做”：不再用死记硬背式推进，而是先补前置知识，再逐层拆解问题。重铸的目标不是炫技，而是减少未来的失控感。',
+    status: '[Status: Rebuilding]'
+  },
+  archive: {
+    title: '数字档案',
+    tags: ['Vue 3', '设计片段', '迭代证据'],
+    desc: '这部分不是作品展柜，而是决策档案：为什么当时切技术栈、为什么后来回头补课、为什么有些尝试中途止损。每条记录都用来校正下一次选择。',
+    status: '[Status: Curating]'
+  }
+}
 </script>
 
 <template>
   <div class="terminal-overlay">
     <router-link to="/" class="abort-btn mono-text">< 终止连接 (ABORT)</router-link>
     <div class="content-box mono-text">
-       <h2 class="title">[ 实验场残卷 / ARCHIVES ]</h2>
-       <p class="subtitle">> Loading luminous and other signals...</p>
+       <h2 class="title">[ 项目档案 / ARCHIVES ]</h2>
+       <p class="subtitle">> Accessing project signals and archived experiments...</p>
        
        <div class="data-record">
-         <h3>> Luminous (光之实验场)</h3>
-         <div class="tags"><span class="tag">Java</span><span class="tag">Kotlin</span><span class="tag">独立全栈</span></div>
-         <p>这是我抵御虚无的终极避难所。曾经为了速度，我向外界妥协，借助 Uniapp 匆匆敷衍。<br/>
-         但那不是我。现在，我要用最原生的语言，一行一行地将它“重铸”。<br/>这无关别人，只为在迷茫时有一个可以亲手掌控的光源。</p>
-         <p class="dim">[Status: Online] -> <a href="https://your-luminous-link.com" target="_blank" class="launch-btn">发射链接 / LAUNCH</a></p>
-       </div>
-
-       <div class="data-record">
-         <h3>> 数字档案盒</h3>
-         <div class="tags"><span class="tag">Vue 3</span><span class="tag">无休止的追求</span></div>
-         <p>我不打算在这个页面上放满所谓的“竞赛简历”或是虚伪的团队协作背书。<br/>
-         这里只存放一些零碎的代码碎片。它们曾是我与自己捉迷藏时落下的诱饵。</p>
-         <p class="dim">[Status: Fragmented / 仅限记忆漫游]</p>
+         <h3>> {{ records[node].title }}</h3>
+         <div class="tags">
+           <span v-for="tag in records[node].tags" :key="tag" class="tag">{{ tag }}</span>
+         </div>
+         <p>{{ records[node].desc }}</p>
+         <p class="dim">{{ records[node].status }}</p>
        </div>
     </div>
   </div>
@@ -106,19 +133,6 @@ import SignalText from '@/components/signal-text.vue'
 
 p { color: var(--color-text-primary); line-height: 1.8; margin-bottom: 1rem; font-size: 0.9rem; }
 .dim { color: var(--color-text-secondary); }
-
-.launch-btn {
-  color: var(--color-signal);
-  text-decoration: none;
-  font-weight: bold;
-  border-bottom: 1px dotted var(--color-signal);
-  transition: all 0.3s;
-}
-
-.launch-btn:hover {
-  text-shadow: 0 0 10px rgba(212, 140, 132, 0.5);
-  color: var(--color-signal);
-}
 </style>
 
 

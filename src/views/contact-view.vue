@@ -1,23 +1,51 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+
+type NodeKey = 'manual' | 'question' | 'hide'
+
+const route = useRoute()
+
+const node = computed<NodeKey>(() => {
+  const value = String(route.query.node ?? 'manual')
+  if (value === 'question' || value === 'hide' || value === 'manual') {
+    return value
+  }
+  return 'manual'
+})
+
+const messages: Record<NodeKey, { poem: string; prompt: string }> = {
+  manual: {
+    poem: '我曾把很多动力寄托在“看见别人前进”这件事上。后来才明白，那个人影可以激励我，但不能替我做决定。真正稳定的节奏，得由自己建立。',
+    prompt: '当你不再窥探他人的进度时，你愿意如何定义今天的前进？'
+  },
+  question: {
+    poem: '“与自己迷藏”并不丢人，它只是把那些没说出口的恐惧显影出来：怕落后、怕无用、怕努力没人看见。看清这些之后，选择才开始变得诚实。',
+    prompt: '你此刻最想回答的，不是“我够不够好”，而是“我真正要去哪里”吗？'
+  },
+  hide: {
+    poem: '假想敌一直都在，但它不必再是压垮我的阴影。它可以变成校准器：当我动摇时提醒我回到行动，而不是沉在比较里。',
+    prompt: '你现在最该对齐的，是别人的速度，还是自己的方向感？'
+  }
+}
+</script>
+
 <template>
   <div class="terminal-overlay">
     <router-link to="/" class="abort-btn mono-text">< 断开感应 (DISCONNECT)</router-link>
     <div class="content-box mono-text">
        <h2 class="title">[ 频率共鸣 / RESONANCE ]</h2>
-       <p class="subtitle">> Scanning for distant echoes...</p>
+       <p class="subtitle">> Listening for signals worth answering...</p>
        
        <div class="contact-card">
          <p class="desc poetic-desc">
-            “风雨里一个人影迎我而来。<br/>
-            渴望是你，害怕是你；走进后得知不是你，<br/>
-            失望不是你，又庆幸不是你。”<br/><br/>
-            其实我心里一直有一个伴随着我的假想敌。我不由自主地看着舍友翻开书页的声音，我试图窥探屏幕背后那一双双努力的手。我并不是厌恶他们，我只是害怕被时间抛弃。<br/>
-            如果没有这些人影，那个支撑着我无休止前行的引擎，又会跑到哪里去呢？
+          {{ messages[node].poem }}
          </p>
          
          <div class="status-terminal">
-           <p class="blink">> 灵魂拷问: <br/>你，现在是在勇敢地流浪，还是在小心翼翼地躲藏？</p>
+           <p class="blink">> 灵魂拷问: <br/>{{ messages[node].prompt }}</p>
            <div class="leave-mark mt-4">
-             <span class="label">向我发射你的回声:</span>
+             <span class="label">向我发来你的回声：</span>
              <span class="value"><a href="mailto:luo2508015296@outlook.com">luo2508015296@outlook.com</a></span>
            </div>
          </div>

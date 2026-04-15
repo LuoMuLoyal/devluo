@@ -7,8 +7,10 @@
   --color-border: #9BADAD;       
   --color-signal: #C73E3A;       /* Brighter red/coral for signal beacon */
   --color-accent: #2C5252;       
+  --color-glow-soft: rgba(44, 82, 82, 0.08);
+  --color-panel: rgba(255, 255, 255, 0.58);
   --font-mono: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 *, *::before, *::after {
@@ -21,10 +23,12 @@ body {
   background-color: var(--color-bg-primary);
   color: var(--color-text-primary);
   font-family: var(--font-sans);
-  line-height: 1.6;
+  line-height: 1.72;
   min-height: 100vh;
   overflow: hidden; /* Lock the canvas */
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  letter-spacing: 0.012em;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -41,6 +45,12 @@ a {
 a:hover {
   text-shadow: 0 0 8px rgba(96, 128, 128, 0.3);
   color: var(--color-accent);
+}
+
+@supports (text-autospace: ideograph-alpha) {
+  html {
+    text-autospace: ideograph-alpha ideograph-numeric;
+  }
 }
 
 ::selection {

@@ -1,5 +1,41 @@
 <script setup lang="ts">
-import SignalText from '@/components/signal-text.vue'
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+
+type NodeKey = 'timeline' | 'capsule' | 'wanderers' | 'now' | 'signpost'
+
+const route = useRoute()
+
+const node = computed<NodeKey>(() => {
+  const value = String(route.query.node ?? 'timeline')
+  if (value === 'capsule' || value === 'wanderers' || value === 'now' || value === 'signpost' || value === 'timeline') {
+    return value
+  }
+  return 'timeline'
+})
+
+const entries: Record<NodeKey, { title: string; content: string }> = {
+  timeline: {
+    title: '03 >> 隐形的阶梯',
+    content: '同样是高难度题目，有前置知识时是挑战，没前置知识时是消耗。我开始接受一件事：真正适合自己的路，往往从已有边界继续生长。'
+  },
+  wanderers: {
+    title: '02 >> 无根之木',
+    content: '“无根”不是不努力，而是努力没有抓手。那次弃赛之后我学会先问自己三件事：有无基础、能否拆解、是否可持续。'
+  },
+  capsule: {
+    title: '01 >> 对抗熵增',
+    content: '我学习的原始动力并不浪漫，更多是“不要停滞”。后来我才发现，这种行动冲动虽然粗糙，却真的能把我从失序里拽出来。'
+  },
+  now: {
+    title: '04 >> 时间空洞',
+    content: '当前阶段的关键词是“少徘徊，多推进”。比起追问最优解，我更倾向先完成一个可验证的小闭环，再决定是否继续深挖。'
+  },
+  signpost: {
+    title: '05 >> 无法回头的路标',
+    content: '路标不是逼自己冲刺，而是提醒我别把决定权交给情绪噪音。哪怕速度慢一点，也要保持方向稳定。'
+  }
+}
 </script>
 
 <template>
@@ -7,43 +43,12 @@ import SignalText from '@/components/signal-text.vue'
     <router-link to="/" class="abort-btn mono-text">< 终止解码 (ABORT)</router-link>
     <div class="content-box mono-text">
        <h2 class="title">[ 漫游记录 / RECORDS ]</h2>
-       <p class="subtitle">> Decrypting transmission history...</p>
+       <p class="subtitle">> Reading the notes left along the way...</p>
        
        <div class="timeline">
          <div class="t-item">
-           <span class="t-date">03 >> 隐形的阶梯</span>
-           <p class="t-content">
-            成图大赛的题目，似乎和从前一样“难出天际”。但这一次，我没有退缩。<br/>
-            因为社团考核时留下的一点PCB前置知识，成了我在黑暗中的脚手架。<br/>
-            我忽然明白，“适合自己”的道路，往往是从已有的认知边界上生长出来的。这不是幼稚的硬闯，而是有准备的向上攀登。
-           </p>
-         </div>
-
-         <div class="t-item">
-           <span class="t-date">02 >> 无根之木</span>
-           <p class="t-content">
-             大唐杯的弃赛，曾让我怀疑自己。<br/>
-             面对一道道死记硬背的题目，我体会到了悬空的痛苦。那是没有根基的追求，是越努力越失重的荒芜。<br/>
-             原来，盲目地向往极限，不仅无法落地，还会让人在虚无中被瓦解。那120块钱，买到了对现实的清醒。
-           </p>
-         </div>
-
-         <div class="t-item">
-           <span class="t-date">01 >> 对抗熵增</span>
-           <p class="t-content">
-             “除了不想摆烂，没有什么真正的目的。”<br/>
-             我看着周围陷入游戏的人，心中升起一阵恐惧。我开始用 C语言、Linux、哪怕毫无用处的技能来填补空白的日子。<br/>
-             那时候我还不懂，这疯狂的行动并不是因为我有多么热爱，而是我必须用代码来覆盖心底的焦虑，建立一座属于我的防洪堤。
-           </p>
-         </div>
-
-         <div class="t-item">
-           <span class="t-date">00 >> 沉睡的底色</span>
-           <p class="t-content">
-             一切可能要追溯到那段连怀疑都失去力气的时期。<br/>
-             “这也不过在经历一个同样的阶段，总会过去的。”这句话刻进了骨髓。<br/>
-             遇到想哭的晚上，或许只需要喝醉睡一觉。第二天清晨，什么都会重启，但我从未真正治愈那段记忆。
-           </p>
+           <span class="t-date">{{ entries[node].title }}</span>
+           <p class="t-content">{{ entries[node].content }}</p>
          </div>
        </div>
     </div>

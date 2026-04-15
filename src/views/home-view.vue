@@ -6,21 +6,21 @@ const hoveredNodeId = ref<string | null>(null)
 // “流浪”主题相关节点
 const initialNodes = [
   // 核心内圈节点
-  { id: 'luminous', label: '实验场 (Luminous)', path: '/projects', x: 25, y: 32 },
-  { id: 'timeline', label: '隐形的阶梯', path: '/logs', x: 22, y: 65 },
-  { id: 'evolution', label: '未完的重铸', path: '/projects', x: 38, y: 78 },
-  { id: 'manual', label: '风雨人影', path: '/contact', x: 62, y: 78 },
-  { id: 'capsule', label: '对抗熵增', path: '/logs', x: 74, y: 60 },
-  { id: 'wanderers', label: '无根之木', path: '/logs', x: 75, y: 28 },
-  { id: 'question', label: '与自己迷藏', path: '/contact', x: 45, y: 18 },
+  { id: 'luminous', label: '实验场 (Luminous)', path: '/projects?node=luminous', x: 25, y: 32 },
+  { id: 'timeline', label: '隐形的阶梯', path: '/logs?node=timeline', x: 22, y: 65 },
+  { id: 'evolution', label: '未完的重铸', path: '/projects?node=evolution', x: 38, y: 78 },
+  { id: 'manual', label: '风雨人影', path: '/contact?node=manual', x: 62, y: 78 },
+  { id: 'capsule', label: '对抗熵增', path: '/logs?node=capsule', x: 74, y: 60 },
+  { id: 'wanderers', label: '无根之木', path: '/logs?node=wanderers', x: 75, y: 28 },
+  { id: 'question', label: '与自己迷藏', path: '/contact?node=question', x: 45, y: 18 },
   
   // 参考 Q&A 扩展的外围/边缘节点
-  { id: 'fortress', label: '单人营地', path: '/method', x: 12, y: 18 },
-  { id: 'archive', label: '数字档案', path: '/projects', x: 88, y: 40 },
-  { id: 'now', label: '时间空洞', path: '/logs', x: 85, y: 80 },
-  { id: 'signpost', label: '无法回头的路标', path: '/logs', x: 16, y: 85 },
-  { id: 'hide', label: '假想敌', path: '/contact', x: 62, y: 10 },
-  { id: 'os', label: '绝对掌控', path: '/method', x: 8, y: 48 }
+  { id: 'fortress', label: '单人营地', path: '/method?node=fortress', x: 12, y: 18 },
+  { id: 'archive', label: '数字档案', path: '/projects?node=archive', x: 88, y: 40 },
+  { id: 'now', label: '时间空洞', path: '/logs?node=now', x: 85, y: 80 },
+  { id: 'signpost', label: '无法回头的路标', path: '/logs?node=signpost', x: 16, y: 85 },
+  { id: 'hide', label: '假想敌', path: '/contact?node=hide', x: 62, y: 10 },
+  { id: 'os', label: '绝对掌控', path: '/method?node=os', x: 8, y: 48 }
 ]
 
 // 赋予每个节点独立的漫游运动参数 (转化为响应式对象)
@@ -237,13 +237,34 @@ const particles = Array.from({ length: 50 }, (_, i) => ({
 
     <!-- 顶部文案区 -->
     <div class="intro-context-top">
-      <h1 class="main-title">DevLuo 的信号基站</h1>
-      <p class="sub-title">在这片广袤的数字荒原中，我们建立连接</p>
+      <div class="intro-panel">
+        <span class="intro-kicker mono-text">PERSONAL SIGNAL STATION</span>
+        <h1 class="main-title">DevLuo 的信号基站</h1>
+      </div>
+      <p class="sub-title">记录项目、方法与思考，在持续迭代中建立稳定连接</p>
     </div>
 
     <!-- 底部文案区 -->
     <div class="intro-context-bottom">
-      <p class="ext-desc">沉淀代码、记录灵感<br/>无论去向何方，这里始终有一个发光点为你引路</p>
+      <div class="bottom-panel">
+        <span class="bottom-kicker mono-text">CURRENT TRANSMISSION</span>
+        <p class="ext-desc">沉淀代码、整理路径、保存仍在发生的思考<br/>无论去向何方，这里始终保留一处可回望的坐标</p>
+      </div>
+    </div>
+
+    <div class="icp-footer">
+      <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">
+        津ICP备2026003615号
+      </a>
+      <span aria-hidden="true"> | </span>
+      <a
+        href="https://beian.mps.gov.cn/#/query/webSearch?code=12011602300919"
+        target="_blank"
+        rel="noreferrer"
+      >
+        <img src="https://beian.mps.gov.cn/web/assets/logo01.6189a29f.png" alt="" width="16" height="16" />
+        津公网安备12011602300919号
+      </a>
     </div>
 
     <!-- 可见节点按钮 (Vue-Router Linking) -->
@@ -406,55 +427,108 @@ const particles = Array.from({ length: 50 }, (_, i) => ({
   right: 4%;
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: flex-start;
+  gap: 2rem;
   z-index: 5;
   color: var(--color-text-primary);
   pointer-events: none;
 }
 
+.intro-panel,
+.bottom-panel {
+  position: relative;
+  max-width: 42rem;
+}
+
+.intro-kicker,
+.bottom-kicker {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.9rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(155, 173, 173, 0.28);
+  background: rgba(255, 255, 255, 0.42);
+  color: var(--color-text-secondary);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+}
+
 .intro-context-top .main-title {
-  font-size: 2.2rem;
-  font-weight: bold;
-  letter-spacing: 2px;
+  font-size: clamp(2.3rem, 4.8vw, 3.35rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
   color: var(--color-text-primary);
-  margin: 0;
-  text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+  margin: 0.9rem 0 0;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.55);
+  line-height: 1.08;
 }
 
 .intro-context-top .sub-title {
-  font-size: 1.1rem;
+  max-width: 27rem;
+  padding-top: 0.35rem;
+  font-size: 1rem;
   color: var(--color-text-secondary);
   font-weight: 500;
   margin: 0;
+  line-height: 1.8;
+  letter-spacing: 0.02em;
+  text-align: right;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.32);
 }
 
 /* 页面底部文案区 */
 .intro-context-bottom {
   position: absolute;
-  bottom: 0%; /* 贴底 */
-  padding-bottom: 4%; /* 维持原来的间距 */
-  width: 100%; /* 撑满底部以便做超大背景光晕 */
-  left: 50%;
-  transform: translateX(-50%);
-  text-align: center;
+  right: 4%;
+  bottom: 4%;
+  width: auto;
   z-index: 5;
   pointer-events: none;
-  /* 底部向上渐变的光晕遮罩 */
-  background: radial-gradient(
-    ellipse at bottom center,
-    rgba(176, 224, 230, 0.45) 0%, /* 中心强光区 (稍微偏青蓝色) */
-    rgba(176, 224, 230, 0.2) 35%,
-    transparent 70%
-  );
 }
 
 .intro-context-bottom .ext-desc {
-  font-size: 0.95rem;
+  font-size: 0.96rem;
   color: var(--color-accent);
-  line-height: 1.8;
+  line-height: 1.9;
   width: auto;
-  min-width: 300px;
-  margin: 0 auto;
+  min-width: 320px;
+  margin: 0.9rem 0 0;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.35);
+  text-align: right;
+}
+
+.icp-footer {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  font-size: 12px;
+  color: #666;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+
+.icp-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  color: #666;
+  text-decoration: none;
+}
+
+.icp-footer img {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex: none;
+}
+
+.icp-footer a:hover {
+  text-decoration: underline;
 }
 
 /* 交互节点 (悬浮) */
@@ -471,19 +545,20 @@ const particles = Array.from({ length: 50 }, (_, i) => ({
   top: 0; left: 0;
   /* 使圆点中心完美对齐给定的 x,y 坐标 */
   transform: translate(-50%, -50%);
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   background-color: var(--color-bg-primary);
-  border: 3px solid var(--color-accent);
+  border: 2px solid var(--color-accent);
   border-radius: 50%;
   /* 不要写all，否则页面初始化进入/挂载时位置会被CSS补间干扰造成飞入错位现象 */
   transition: background-color 0.2s, box-shadow 0.2s, border-color 0.2s, transform 0.2s;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.18);
 }
 
 /* 改为一个更具科技感的新颜色(青蓝色)进行悬停, 免去原先的红色重复 */
 .nav-node:hover .node-circle, .node-circle.focused {
   background-color: #00ADB5;
-  box-shadow: 0 0 20px rgba(0, 173, 181, 0.8);
+  box-shadow: 0 0 24px rgba(0, 173, 181, 0.72), 0 0 0 6px rgba(255, 255, 255, 0.2);
   border-color: #00ADB5;
   transform: translate(-50%, -50%) scale(1.3);
 }
@@ -509,19 +584,19 @@ const particles = Array.from({ length: 50 }, (_, i) => ({
 
 .nav-node .label {
   position: absolute;
-  top: 18px; /* 将文字显示在圆点下方 */
+  top: 20px; /* 将文字显示在圆点下方 */
   left: 0;
   transform: translateX(-50%);
   white-space: nowrap;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   color: var(--color-text-secondary);
-  transition: color 0.3s, text-shadow 0.3s, transform 0.3s;
+  transition: color 0.3s, text-shadow 0.3s, transform 0.3s, border-color 0.3s, background 0.3s;
 }
 
 .nav-node:hover .label {
   color: #00ADB5;
   text-shadow: 0 0 8px rgba(0, 173, 181, 0.6);
-  transform: translateX(-50%) scale(1.05);
+  transform: translateX(-50%) translateY(1px) scale(1.04);
 }
 
 .hover-glow-line {
@@ -561,13 +636,81 @@ const particles = Array.from({ length: 50 }, (_, i) => ({
 .label {
   color: var(--color-text-primary);
   font-family: var(--font-mono);
-  font-size: 0.85rem;
-  letter-spacing: 1px;
-  background: var(--color-bg-primary);
-  opacity: 0.85;
-  padding: 4px 8px;
-  border-radius: 4px;
-  border: 1px solid var(--color-bg-secondary);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  background: rgba(255, 255, 255, 0.74);
+  opacity: 0.92;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid rgba(155, 173, 173, 0.22);
+  box-shadow: 0 10px 18px rgba(31, 41, 41, 0.05);
   pointer-events: auto; /* Allow hovering specifically on the text to trigger node scaling */
+}
+
+@media (max-width: 980px) {
+  .intro-context-top {
+    flex-direction: column;
+    align-items: flex-start;
+    top: 3%;
+    left: 1rem;
+    right: 1rem;
+    gap: 0.9rem;
+  }
+
+  .intro-context-top .sub-title {
+    max-width: 32rem;
+    padding-top: 0;
+    text-align: left;
+    font-size: 0.95rem;
+  }
+
+  .intro-context-bottom {
+    right: 1rem;
+    bottom: 5.2rem;
+  }
+
+  .bottom-panel {
+    max-width: min(26rem, calc(100vw - 2rem));
+    margin-left: auto;
+  }
+
+  .icp-footer {
+    bottom: 14px;
+    max-width: calc(100vw - 1.5rem);
+    flex-wrap: wrap;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .nav-node .label {
+    font-size: 0.76rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .intro-context-top .main-title {
+    font-size: clamp(1.8rem, 9vw, 2.4rem);
+    letter-spacing: 0.02em;
+  }
+
+  .intro-context-top .sub-title,
+  .intro-context-bottom .ext-desc {
+    font-size: 0.88rem;
+    line-height: 1.75;
+  }
+
+  .intro-context-bottom .ext-desc {
+    min-width: 0;
+  }
+
+  .beacon-label {
+    top: 26px;
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+  }
+
+  .label {
+    padding: 0.28rem 0.56rem;
+  }
 }
 </style>

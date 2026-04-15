@@ -1,34 +1,57 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+
+type NodeKey = 'fortress' | 'os'
+
+const route = useRoute()
+
+const node = computed<NodeKey>(() => {
+  const value = String(route.query.node ?? 'fortress')
+  if (value === 'os' || value === 'fortress') {
+    return value
+  }
+  return 'fortress'
+})
+
+const protocols: Record<NodeKey, { title: string; desc: string }> = {
+  fortress: {
+    title: '[ 单人营地 / Fortress ]',
+    desc: '营地策略的核心不是“一个人全做”，而是先把关键环节跑通。先可交付，再谈扩张，这样即使在不确定环境里也不会被焦虑拖垮。'
+  },
+  os: {
+    title: '[ 绝对掌控 / Operating Self ]',
+    desc: '掌控不是控制别人，而是对结果负责。把全链路做过一遍后，我更清楚哪里需要深耕、哪里可以协作，避免用情绪做技术决策。'
+  }
+}
+</script>
+
 <template>
   <div class="terminal-overlay">
     <router-link to="/" class="abort-btn mono-text">< 退出系统 (QUIT)</router-link>
     <div class="content-box mono-text">
-       <h2 class="title">[ 边缘法则 / METHODOLOGY ]</h2>
-       <p class="subtitle">> Loading survival protocols.</p>
+       <h2 class="title">[ 方法档案 / METHODOLOGY ]</h2>
+       <p class="subtitle">> Reviewing the rules that keep work moving forward...</p>
        
        <div class="protocol-grid">
          <div class="protocol-card">
-           <h3 class="p-title">[ 绝对掌控: 单人营地 ]</h3>
-           <p class="p-desc">
-             我曾做过一个把数据库导出成 js，内嵌到源码里的纯前端程序。<br/>
-             为了不迁就任何人，为了我自己看着顺眼，我一手包揽了所有。<br/>
-             “只要我不向他人展露期待，我的期待便不会落空。”<br/>
-             这不是什么骄傲的技术力，这只是在不可预知的世界里，我为自己砌下的高墙。
-           </p>
+           <h3 class="p-title">{{ protocols[node].title }}</h3>
+           <p class="p-desc">{{ protocols[node].desc }}</p>
          </div>
          <div class="protocol-card">
            <h3 class="p-title">[ 沙之代码: 未完的重塑 ]</h3>
            <p class="p-desc">
-             向导师发牢骚后，我听从建议转去学习了简单的 uniapp。<br/>
-             可有些东西像心里的结，我必须用最原生的 Java/Kotlin 把它们写回来。<br/>
-             我不容忍自己的追求卡在一半，并非因为我不能停止，而是当作品妥协于外界时，它便失去了我的印记。
+             以前我会因为时间压力临时切技术路线，现在我会先定义目标，再选实现。<br/>
+             重塑的意义不在“证明我能”，而在于确认这条路径真的适配长期投入。<br/>
+             当方法稳定下来，焦虑才会从“我要不要继续”变成“我下一步做什么”。
            </p>
          </div>
          <div class="protocol-card">
            <h3 class="p-title">[ 卡在上线: 迈出营地的恐惧 ]</h3>
            <p class="p-desc">
-             “你可以建造整个系统，但是放上域名的那一刻，它就不再属于你了。”<br/>
-             我停滞在了 Nginx 和服务器面前，并非因为技术不够，而是因为上线意味着让这座孤岛真正面向世界。<br/>
-             不过没关系，哪怕我躲藏在防火墙的背后，我也是一个在练习流浪的旅人。
+             真正困难的不是写完功能，而是把它交给真实世界。<br/>
+             上线意味着接受反馈、接受不完美，也接受“我不能掌控所有变量”。<br/>
+             所以方法不是逃避，而是拆步骤推进：先可访问，再稳定，再优化。
            </p>
          </div>
        </div>
