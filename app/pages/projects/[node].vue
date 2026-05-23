@@ -1,17 +1,23 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useRoute } from 'vue-router'
 
 type NodeKey = 'luminous' | 'evolution' | 'archive'
 
 const route = useRoute()
 
+const isNodeKey = (value: unknown): value is NodeKey => {
+  return value === 'evolution' || value === 'archive' || value === 'luminous'
+}
+
 const node = computed<NodeKey>(() => {
-  const value = String(route.query.node ?? 'luminous')
-  if (value === 'evolution' || value === 'archive' || value === 'luminous') {
+  const value = route.params.node
+  if (isNodeKey(value)) {
     return value
   }
-  return 'luminous'
+  throw createError({
+    statusCode: 404,
+    statusMessage: 'Project archive not found',
+  })
 })
 
 const records: Record<NodeKey, { title: string; tags: string[]; desc: string; status: string }> = {
@@ -38,7 +44,7 @@ const records: Record<NodeKey, { title: string; tags: string[]; desc: string; st
 
 <template>
   <div class="terminal-overlay">
-    <router-link to="/" class="abort-btn mono-text">< 终止连接 (ABORT)</router-link>
+    <NuxtLink to="/" class="abort-btn mono-text">< 终止连接 (ABORT)</NuxtLink>
     <div class="content-box mono-text">
        <h2 class="title">[ 项目档案 / ARCHIVES ]</h2>
        <p class="subtitle">> Accessing project signals and archived experiments...</p>
@@ -134,5 +140,3 @@ const records: Record<NodeKey, { title: string; tags: string[]; desc: string; st
 p { color: var(--color-text-primary); line-height: 1.8; margin-bottom: 1rem; font-size: 0.9rem; }
 .dim { color: var(--color-text-secondary); }
 </style>
-
-

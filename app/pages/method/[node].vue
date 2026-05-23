@@ -1,17 +1,23 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useRoute } from 'vue-router'
 
 type NodeKey = 'fortress' | 'os'
 
 const route = useRoute()
 
+const isNodeKey = (value: unknown): value is NodeKey => {
+  return value === 'os' || value === 'fortress'
+}
+
 const node = computed<NodeKey>(() => {
-  const value = String(route.query.node ?? 'fortress')
-  if (value === 'os' || value === 'fortress') {
+  const value = route.params.node
+  if (isNodeKey(value)) {
     return value
   }
-  return 'fortress'
+  throw createError({
+    statusCode: 404,
+    statusMessage: 'Methodology entry not found',
+  })
 })
 
 const protocols: Record<NodeKey, { title: string; desc: string }> = {
@@ -28,7 +34,7 @@ const protocols: Record<NodeKey, { title: string; desc: string }> = {
 
 <template>
   <div class="terminal-overlay">
-    <router-link to="/" class="abort-btn mono-text">< 退出系统 (QUIT)</router-link>
+    <NuxtLink to="/" class="abort-btn mono-text">< 退出系统 (QUIT)</NuxtLink>
     <div class="content-box mono-text">
        <h2 class="title">[ 方法档案 / METHODOLOGY ]</h2>
        <p class="subtitle">> Reviewing the rules that keep work moving forward...</p>
@@ -131,5 +137,3 @@ const protocols: Record<NodeKey, { title: string; desc: string }> = {
   line-height: 1.8;
 }
 </style>
-
-

@@ -43,6 +43,7 @@
 
 - 将 `/`、`/projects`、`/logs`、`/method`、`/contact` 迁入 Nuxt 文件路由
 - 将 `RouterLink` 替换为 `NuxtLink`
+- 将原本 `?node=` 的内容页切到路径参数路由，便于静态生成和更稳定的部署
 - 保留现有视觉结构和样式，不在这一阶段重做设计
 
 ### Phase 3：SSR 安全化
@@ -55,7 +56,6 @@
 
 - 清理不再使用的 `src/main.ts`、`src/router`、Vite 专用配置
 - 视部署方式决定保留 SSR、切静态生成，或对首页做 prerender
-- 如果目标是纯静态托管，建议把 `?node=` 形式的内容分支改成路径参数路由，例如 `/projects/luminous`
 - 再补 README、SEO、错误页、可选布局抽取
 
 ## 本次已开始的迁移内容
@@ -64,12 +64,12 @@
 - 已建立 Nuxt `app/` 目录骨架
 - 已把原有页面复制到 Nuxt `pages`
 - 已修复首页 SSR / hydration 风险
+- 已把内容页从查询参数路由切到路径参数路由，并保留旧入口重定向
+- 已清理旧 Vite 入口、旧 `src/` 目录与过期依赖
 - 已通过 `npm run type-check`
 - 已通过 `npm run build`
 - 已通过 `npm run generate`
 
 ## 当前遗留事项
 
-- 旧 `src/`、`vite.config.ts`、`index.html` 仍保留，当前阶段用于对照，下一阶段可以清理
-- 当前 `projects`、`logs`、`method`、`contact` 页面仍使用查询参数切换内容
-- 在 Node SSR 部署下这没有问题；如果切到纯静态托管，建议改成参数化路径，避免查询参数内容只在 hydration 后切换
+- 旧的 `?node=` 链接目前通过重定向兼容；后续如果有外部引用，最好同步更新到新的路径形式

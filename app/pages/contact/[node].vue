@@ -1,17 +1,23 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useRoute } from 'vue-router'
 
 type NodeKey = 'manual' | 'question' | 'hide'
 
 const route = useRoute()
 
+const isNodeKey = (value: unknown): value is NodeKey => {
+  return value === 'question' || value === 'hide' || value === 'manual'
+}
+
 const node = computed<NodeKey>(() => {
-  const value = String(route.query.node ?? 'manual')
-  if (value === 'question' || value === 'hide' || value === 'manual') {
+  const value = route.params.node
+  if (isNodeKey(value)) {
     return value
   }
-  return 'manual'
+  throw createError({
+    statusCode: 404,
+    statusMessage: 'Resonance entry not found',
+  })
 })
 
 const messages: Record<NodeKey, { poem: string; prompt: string }> = {
@@ -32,7 +38,7 @@ const messages: Record<NodeKey, { poem: string; prompt: string }> = {
 
 <template>
   <div class="terminal-overlay">
-    <router-link to="/" class="abort-btn mono-text">< 断开感应 (DISCONNECT)</router-link>
+    <NuxtLink to="/" class="abort-btn mono-text">< 断开感应 (DISCONNECT)</NuxtLink>
     <div class="content-box mono-text">
        <h2 class="title">[ 频率共鸣 / RESONANCE ]</h2>
        <p class="subtitle">> Listening for signals worth answering...</p>
@@ -145,5 +151,3 @@ const messages: Record<NodeKey, { poem: string; prompt: string }> = {
   50% { opacity: 0.4; text-shadow: none; }
 }
 </style>
-
-

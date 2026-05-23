@@ -48,21 +48,21 @@ const hoveredNodeId = ref<string | null>(null)
 // “流浪”主题相关节点
 const initialNodes: NodeLink[] = [
   // 核心内圈节点
-  { id: 'luminous', label: '实验场 (Luminous)', path: '/projects?node=luminous', x: 25, y: 32 },
-  { id: 'timeline', label: '隐形的阶梯', path: '/logs?node=timeline', x: 22, y: 65 },
-  { id: 'evolution', label: '未完的重铸', path: '/projects?node=evolution', x: 38, y: 78 },
-  { id: 'manual', label: '风雨人影', path: '/contact?node=manual', x: 62, y: 78 },
-  { id: 'capsule', label: '对抗熵增', path: '/logs?node=capsule', x: 74, y: 60 },
-  { id: 'wanderers', label: '无根之木', path: '/logs?node=wanderers', x: 75, y: 28 },
-  { id: 'question', label: '与自己迷藏', path: '/contact?node=question', x: 45, y: 18 },
+  { id: 'luminous', label: '实验场 (Luminous)', path: '/projects/luminous', x: 25, y: 32 },
+  { id: 'timeline', label: '隐形的阶梯', path: '/logs/timeline', x: 22, y: 65 },
+  { id: 'evolution', label: '未完的重铸', path: '/projects/evolution', x: 38, y: 78 },
+  { id: 'manual', label: '风雨人影', path: '/contact/manual', x: 62, y: 78 },
+  { id: 'capsule', label: '对抗熵增', path: '/logs/capsule', x: 74, y: 60 },
+  { id: 'wanderers', label: '无根之木', path: '/logs/wanderers', x: 75, y: 28 },
+  { id: 'question', label: '与自己迷藏', path: '/contact/question', x: 45, y: 18 },
   
   // 参考 Q&A 扩展的外围/边缘节点
-  { id: 'fortress', label: '单人营地', path: '/method?node=fortress', x: 12, y: 18 },
-  { id: 'archive', label: '数字档案', path: '/projects?node=archive', x: 88, y: 40 },
-  { id: 'now', label: '时间空洞', path: '/logs?node=now', x: 85, y: 80 },
-  { id: 'signpost', label: '无法回头的路标', path: '/logs?node=signpost', x: 16, y: 85 },
-  { id: 'hide', label: '假想敌', path: '/contact?node=hide', x: 62, y: 10 },
-  { id: 'os', label: '绝对掌控', path: '/method?node=os', x: 8, y: 48 }
+  { id: 'fortress', label: '单人营地', path: '/method/fortress', x: 12, y: 18 },
+  { id: 'archive', label: '数字档案', path: '/projects/archive', x: 88, y: 40 },
+  { id: 'now', label: '时间空洞', path: '/logs/now', x: 85, y: 80 },
+  { id: 'signpost', label: '无法回头的路标', path: '/logs/signpost', x: 16, y: 85 },
+  { id: 'hide', label: '假想敌', path: '/contact/hide', x: 62, y: 10 },
+  { id: 'os', label: '绝对掌控', path: '/method/os', x: 8, y: 48 }
 ]
 
 const nodeRandom = createSeededRandom(25080)
