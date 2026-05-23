@@ -1,7 +1,18 @@
 {
   "name": "devluo_vue3",
   "version": "1.0.0",
-  "private": true,
+  "private": false,
+  "description": "DevLuo signal-station style personal site powered by Nuxt 4.",
+  "license": "MIT",
+  "author": "LuoMuLoyal",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LuoMuLoyal/devluo.git"
+  },
+  "homepage": "https://github.com/LuoMuLoyal/devluo#readme",
+  "bugs": {
+    "url": "https://github.com/LuoMuLoyal/devluo/issues"
+  },
   "type": "module",
   "scripts": {
     "dev": "nuxt dev",
